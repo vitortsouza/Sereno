@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sereno — demonstração</title>
+<meta name="description" content="Demonstração interativa do aplicativo Sereno: sons, respiração, meditação e diário." />
+<style>
+  :root {
+    --bg: #070d0b;
+    --surface: #101815;
+    --surface-hi: #16211d;
+    --surface-soft: #1b2823;
+    --mint: #9fe3cf;
+    --mint-deep: #4e8c7e;
+    --text: #e9f2ee;
+    --muted: #8ca098;
+    --outline: #24332d;
+    --warm: #e3c08a;
+    --nature: #8fd6c2;
+    --noise: #9db0c4;
+    --binaural: #86bedd;
+    --frequency: #dcc08a;
+    --music: #bca6de;
+    --mix: #cfa9a0;
+    --error: #e8a08f;
+  }
+  [data-theme="light"] {
+    --bg: #f4f6f2;
+    --surface: #fbfcfa;
+    --surface-hi: #edf1ec;
+    --surface-soft: #e4ebe5;
+    --mint: #2e7a66;
+    --mint-deep: #225c4d;
+    --text: #14211c;
+    --muted: #5d7169;
+    --outline: #d3ded6;
+    --warm: #8a6534;
+    --nature: #2f7c68;
+    --noise: #4a657c;
+    --binaural: #2d7096;
+    --frequency: #7a6326;
+    --music: #6c5591;
+    --mix: #8b6056;
+    --error: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #040807;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [data-theme="light"] body { background: #dfe6e0; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  input, textarea { font: inherit; }
+
+  .phone {
+    width: min(430px, 100vw);
+    height: min(900px, 100vh);
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 26px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  }
+  @media (max-width: 460px) {
+    .phone { border-radius: 0; height: 100vh; }
+  }
+
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 20px 20px;
+    scrollbar-width: thin;
+  }
+  .screen::-webkit-scrollbar { width: 6px; }
+  .screen::-webkit-scrollbar-thumb { background: var(--outline); border-radius: 3px; }
+
+  .brandbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .brand { font-size: 11px; letter-spacing: 5px; color: var(--mint); }
+  .iconbtn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%; color: var(--muted);
+  }
+  .iconbtn:hover { background: var(--surface-hi); color: var(--text); }
+  .iconbtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+
+  h1 { font-size: 28px; line-height: 34px; font-weight: 300; margin: 4px 0 2px; letter-spacing: -.2px; }
+  h2 { font-size: 20px; font-weight: 400; margin: 0 0 2px; }
+  .sub { font-size: 13px; line-height: 19px; color: var(--muted); margin: 0; }
+  .label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.4px;
+    text-transform: uppercase; color: var(--muted); margin: 22px 0 10px;
+  }
+
+  .card { background: var(--surface); border-radius: 20px; padding: 16px; }
+  .card + .card { margin-top: 10px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .spread { justify-content: space-between; }
+
+  .hero {
+    border-radius: 26px; padding: 20px; margin-top: 16px;
+    background: linear-gradient(150deg, var(--surface-hi), var(--surface));
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%;
+    right: -120px; top: -160px; border: 1px solid rgba(159, 227, 207, .12);
+    box-shadow: 0 0 0 40px rgba(159, 227, 207, .04), 0 0 0 84px rgba(159, 227, 207, .025);
+  }
+  .hero h2 { position: relative; }
+  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 16px; position: relative; }
+  .pill {
+    background: rgba(16, 24, 21, .72); border-radius: 16px; padding: 12px;
+    text-align: left; transition: transform .12s ease, background .12s ease;
+  }
+  [data-theme="light"] .pill { background: var(--surface); }
+  .pill:hover { transform: translateY(-2px); background: var(--surface-soft); }
+  .pill .pillname { font-size: 15px; font-weight: 500; margin-top: 8px; }
+  .pill .pillmin { font-size: 13px; color: var(--muted); }
+  .pill svg { width: 18px; height: 18px; stroke: var(--mint); fill: none; stroke-width: 1.6; }
+
+  .care { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .carecard { border-radius: 22px; padding: 16px; background: var(--surface); min-height: 122px; text-align: left; }
+  .carecard:hover { background: var(--surface-hi); }
+  .bubble { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; }
+  .bubble svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+
+  .explore {
+    display: flex; align-items: center; gap: 13px; width: 100%;
+    background: var(--surface); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px;
+    text-align: left;
+  }
+  .explore:hover { background: var(--surface-hi); }
+  .explore .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .explore .ico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  .explore .chev { color: var(--muted); margin-left: auto; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border-radius: 999px; padding: 9px 15px; background: var(--surface);
+    font-size: 13px; font-weight: 500; color: var(--muted); border: 1px solid transparent;
+  }
+  .chip[aria-selected="true"] { background: rgba(159, 227, 207, .14); border-color: rgba(159, 227, 207, .5); color: var(--mint); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .soundcard {
+    background: var(--surface); border-radius: 22px; padding: 15px; min-height: 152px;
+    text-align: left; border: 1px solid transparent; position: relative;
+  }
+  .soundcard:hover { background: var(--surface-hi); }
+  .soundcard.active { border-color: currentColor; }
+  .soundcard .sname { font-size: 15px; font-weight: 500; margin-top: 14px; }
+  .soundcard .ssub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .wave { width: 44px; height: 44px; }
+  .star { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .star.on { color: var(--warm); }
+  .star svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .star.on svg { fill: currentColor; }
+
+  .search {
+    width: 100%; border-radius: 18px; border: 1px solid var(--outline);
+    background: transparent; padding: 13px 16px; color: var(--text); margin-top: 12px;
+  }
+  .search::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 18px; border-radius: 16px; background: var(--surface-hi);
+    color: var(--mint); font-size: 13px; font-weight: 600;
+  }
+  .btn:hover { background: var(--surface-soft); }
+  .btn.primary { background: var(--mint); color: #06201a; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; color: var(--muted); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.wide { width: 100%; }
+
+  .field { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--outline); background: transparent; color: var(--text); padding: 12px 14px; resize: vertical; }
+  .field::placeholder { color: var(--muted); }
+
+  .entrymeta { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+  .tag { border-radius: 999px; padding: 4px 9px; font-size: 10px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; }
+
+  .breathstage { display: grid; place-items: center; padding: 26px 0 10px; }
+  .ring {
+    width: 210px; height: 210px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 50%, rgba(159, 227, 207, .16), transparent 68%);
+    border: 1px solid rgba(159, 227, 207, .28);
+    transition: transform 1s ease-in-out;
+  }
+  .ring .inner { text-align: center; }
+  .ring .phase { font-size: 22px; font-weight: 300; }
+  .ring .count { font-size: 34px; font-weight: 200; color: var(--mint); }
+
+  .progress { height: 4px; border-radius: 2px; background: var(--outline); overflow: hidden; margin-top: 12px; }
+  .progress > div { height: 100%; width: 0; background: var(--mint); transition: width .4s linear; }
+
+  .miniplayer {
+    margin: 0 12px; background: var(--surface-hi); border-radius: 20px; padding: 9px 8px 9px 14px;
+    display: flex; align-items: center; gap: 12px; width: calc(100% - 24px); text-align: left;
+  }
+  .miniplayer .t { font-size: 15px; font-weight: 500; }
+  .miniplayer .s { font-size: 13px; color: var(--muted); }
+
+  .tabbar { display: flex; justify-content: space-evenly; padding: 6px 4px 12px; background: var(--bg); }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); padding: 4px 0; }
+  .tab .icon { padding: 4px 15px; border-radius: 999px; display: grid; place-items: center; }
+  .tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  .tab span { font-size: 10px; }
+  .tab[aria-selected="true"] { color: var(--mint); }
+  .tab[aria-selected="true"] .icon { background: rgba(159, 227, 207, .13); }
+
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%;
+    background: var(--surface-hi); border-radius: 26px 26px 0 0; padding: 18px 20px 22px;
+    overflow-y: auto; transform: translateY(102%); transition: transform .28s ease;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, .45);
+  }
+  .sheet.open { transform: translateY(0); }
+  .layer { background: var(--surface); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+  .slider { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--outline); margin: 12px 0 0; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--mint); cursor: pointer; }
+  .slider::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--mint); cursor: pointer; }
+
+  .snack {
+    position: absolute; left: 16px; right: 16px; bottom: 96px;
+    background: var(--surface-soft); color: var(--text); border-radius: 16px;
+    padding: 14px 16px; font-size: 13px; opacity: 0; transform: translateY(12px);
+    transition: opacity .2s ease, transform .2s ease; pointer-events: none; z-index: 40;
+  }
+  .snack.show { opacity: 1; transform: translateY(0); }
+
+  .mutedbox { color: var(--muted); font-size: 13px; line-height: 19px; }
+  .footnote { text-align: center; color: var(--muted); font-size: 12px; opacity: .75; padding: 14px 10px 4px; line-height: 17px; }
+  .dialog {
+    position: absolute; inset: 0; background: rgba(0, 0, 0, .55); display: none;
+    align-items: center; justify-content: center; padding: 26px; z-index: 50;
+  }
+  .dialog.open { display: flex; }
+  .dialog .box { background: var(--surface-hi); border-radius: 24px; padding: 20px; width: 100%; }
+  .menulist { position: absolute; right: 18px; background: var(--surface-soft); border-radius: 14px; padding: 6px; z-index: 30; display: none; min-width: 170px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+  .menulist.open { display: block; }
+  .menulist button { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .menulist button:hover { background: var(--surface-hi); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main class="phone" id="app" aria-label="Demonstração do aplicativo Sereno">
+  <section class="screen" id="screen" tabindex="-1"></section>
+
+  <div id="mini"></div>
+  <nav class="tabbar" id="tabs" aria-label="Abas"></nav>
+
+  <div class="sheet" id="sheet" aria-hidden="true"></div>
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true"></div>
+  <div class="menulist" id="menu"></div>
+  <div class="snack" id="snack" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+/* ---------------------------------------------------------------------------
+   Dados de exemplo — iguais aos do catálogo do app, sem nenhum dado pessoal.
+--------------------------------------------------------------------------- */
+const COLORS = {
+  nature: "#8fd6c2", ambience: "#e3c08a", noise: "#9db0c4", binaural: "#86bedd",
+  frequency: "#dcc08a", music: "#bca6de", mix: "#cfa9a0", mint: "#9fe3cf"
+};
+
+const CATEGORIES = [
+  { id: "nature", label: "Natureza" },
+  { id: "ambience", label: "Ambientes" },
+  { id: "noise", label: "Ruído" },
+  { id: "binaural", label: "Binaural" },
+  { id: "frequency", label: "Frequências" },
+  { id: "music", label: "Música" },
+  { id: "favorites", label: "Favoritos" },
+  { id: "mixes", label: "Meus mixes" }
+];
+
+const SOUNDS = [
+  ["rain_soft", "Chuva suave", "nature", "garoa fina e contínua"],
+  ["rain_heavy", "Chuva forte", "nature", "peso e tambores no teto"],
+  ["ocean", "Ondas do oceano", "nature", "mar em movimento"],
+  ["ocean_slow", "Ondas lentas", "nature", "a respiração do mar"],
+  ["river", "Correnteza do rio", "nature", "água em curso"],
+  ["brook", "Riacho", "nature", "água entre pedras"],
+  ["waterfall", "Cachoeira", "nature", "queda contínua"],
+  ["lake", "Lago", "nature", "margem calma"],
+  ["wind", "Vento", "nature", "rajadas e assobio"],
+  ["forest", "Floresta", "nature", "folhas e vida ao redor"],
+  ["birdsong", "Pássaros", "nature", "canto ao amanhecer"],
+  ["crickets", "Grilos", "nature", "noite tranquila"],
+  ["thunder", "Trovoada distante", "nature", "trovões ao longe"],
+  ["snowfall", "Neve", "nature", "silêncio abafado"],
+  ["seagulls", "Gaivotas", "nature", "costa aberta"],
+  ["beach", "Praia tropical", "nature", "mar e brisa"],
+  ["fireplace", "Lareira", "nature", "estalos e calor"],
+  ["campfire", "Fogueira", "nature", "fogo aberto"],
+  ["rain_tent", "Chuva na barraca", "nature", "gotas macias no tecido"],
+  ["rainy_cafe", "Café chuvoso", "ambience", "conversas e xícaras ao fundo"],
+  ["library", "Biblioteca", "ambience", "silêncio de páginas e passos"],
+  ["train_ride", "Viagem de trem", "ambience", "trilhos constantes"],
+  ["cozy_room", "Quarto aconchegante", "ambience", "calor e presença baixa"],
+  ["fan_hum", "Ventilador", "ambience", "zumbido uniforme"],
+  ["dawn_chorus", "Amanhecer", "ambience", "pássaros distantes"],
+  ["white", "Ruído branco", "noise", "espectro plano"],
+  ["pink", "Ruído rosa", "noise", "suave e equilibrado"],
+  ["brown", "Ruído marrom", "noise", "grave e profundo"],
+  ["green", "Ruído verde", "noise", "centrado no meio"],
+  ["blue", "Ruído azul", "noise", "brilhante e nítido"],
+  ["gray", "Ruído cinza", "noise", "loudness equilibrado"],
+  ["delta", "Ondas delta", "binaural", "2,5 Hz · sono profundo", true],
+  ["theta", "Ondas teta", "binaural", "6 Hz · relaxamento", true],
+  ["alpha", "Ondas alfa", "binaural", "10 Hz · calma alerta", true],
+  ["beta", "Ondas beta", "binaural", "18 Hz · foco", true],
+  ["f174", "174 Hz", "frequency", "tom puro"],
+  ["f285", "285 Hz", "frequency", "tom puro"],
+  ["f396", "396 Hz", "frequency", "tom puro"],
+  ["f432", "432 Hz", "frequency", "tom puro"],
+  ["f528", "528 Hz", "frequency", "tom puro"],
+  ["f639", "639 Hz", "frequency", "tom puro"],
+  ["f852", "852 Hz", "frequency", "tom puro"],
+  ["bowls", "Taças tibetanas", "music", "parciais ressonantes"],
+  ["gong", "Gongo", "music", "ressonância longa"],
+  ["bell", "Sino de templo", "music", "toques espaçados"],
+  ["piano_soft", "Piano suave", "music", "notas lentas e limpas"],
+  ["guitar_calm", "Violão calmo", "music", "dedilhado macio"],
+  ["crystal_bowls", "Taças de cristal", "music", "brilho suspenso"],
+  ["hang_drum", "Hang drum", "music", "metal suave e circular"],
+  ["kalimba", "Kalimba", "music", "cordas dedilhadas"],
+  ["harp", "Harpa", "music", "arpejos lentos"],
+  ["pad_serene", "Serenidade", "music", "pad em lá menor"],
+  ["pad_night", "Noturno", "music", "pad em ré menor"]
+].map(([id, name, category, subtitle, headphone]) => ({ id, name, category, subtitle, headphone: !!headphone }));
+
+const SOUND_BY_ID = Object.fromEntries(SOUNDS.map((s) => [s.id, s]));
+const nameOf = (id) => (SOUND_BY_ID[id] ? SOUND_BY_ID[id].name : id);
+
+const QUICK = [
+  { title: "Dormir", minutes: 30, icon: "moon", ids: ["rain_soft", "delta", "pad_night"] },
+  { title: "Foco", minutes: 15, icon: "focus", ids: ["brown", "alpha", "pad_serene"] },
+  { title: "Relaxar", minutes: 15, icon: "waves", ids: ["ocean", "f528", "bowls"] }
+];
+
+const MEDITATIONS = [
+  { id: "pause", name: "Pausa consciente", subtitle: "3 min · no meio do dia", total: 180,
+    steps: [["Acomodar", 25], ["Respirar", 50], ["Sentir o corpo", 80], ["Escutar", 105], ["Pensamentos", 140], ["Retornar", 180]] },
+  { id: "body", name: "Corpo e respiração", subtitle: "5 min · relaxamento", total: 300,
+    steps: [["Chegar", 30], ["Respiração 4-6", 75], ["Pernas", 115], ["Tronco e mãos", 160], ["Rosto", 200], ["Espaço", 245], ["Retornar", 300]] },
+  { id: "slow", name: "Desacelerar", subtitle: "8 min · fim do dia", total: 480,
+    steps: [["Chegada", 45], ["Expirar", 105], ["Varredura", 180], ["Sons e espaço", 240], ["Emoções", 310], ["Descanso", 390], ["Retornar", 480]] }
+];
+
+const BREATHS = [
+  { id: "478", label: "4-7-8", phases: [["Inspire", 4], ["Segure", 7], ["Expire", 8]] },
+  { id: "box", label: "Caixa 4-4-4-4", phases: [["Inspire", 4], ["Segure", 4], ["Expire", 4], ["Segure", 4]] },
+  { id: "calm", label: "Calma 4-6", phases: [["Inspire", 4], ["Expire", 6]] }
+];
+
+const PROMPTS = [
+  "Hoje eu sou grato por…",
+  "Um pequeno momento que trouxe calma…",
+  "Alguém que fez diferença no meu dia…",
+  "O que eu quero lembrar deste dia?",
+  "Um gesto simples que me fez bem…"
+];
+
+const MOODS = [
+  { key: "grato", label: "Grato", color: "nature" },
+  { key: "calmo", label: "Calmo", color: "binaural" },
+  { key: "bem", label: "Bem", color: "warm" },
+  { key: "dificil", label: "Difícil", color: "mix" }
+];
+
+/* --------------------------------- Estado --------------------------------- */
+const state = {
+  tab: "today",
+  showSettings: false,
+  category: "nature",
+  query: "",
+  favorites: new Set(["ocean", "piano_soft"]),
+  layers: [],           // { soundId, gain }
+  playing: false,
+  timerMs: 15 * 60000,
+  remainingMs: 15 * 60000,
+  layersEnabled: true,
+  fadeSeconds: 20,
+  sleepMode: true,
+  headphonesWarning: true,
+  theme: "dark",
+  mixes: [
+    { name: "Chuva para dormir", ids: ["rain_heavy", "delta"], minutes: 30 },
+    { name: "Café da manhã", ids: ["rainy_cafe", "piano_soft"], minutes: 20 }
+  ],
+  entries: [
+    { text: "Consegui desligar o notebook antes das 20h e jantar sem tela.", mood: "calmo", at: Date.now() - 1000 * 60 * 60 * 22 },
+    { text: "A caminhada no fim da tarde rendeu uma conversa boa com o vizinho.", mood: "grato", at: Date.now() - 1000 * 60 * 60 * 30 },
+    { text: "Dia cheio. Respirei três vezes antes de responder uma mensagem difícil.", mood: "bem", at: Date.now() - 1000 * 60 * 60 * 50 }
+  ],
+  journalDraft: "",
+  journalMood: null,
+  prompt: PROMPTS[0],
+  breath: { pattern: "478", running: false, cycle: 0, phaseIndex: 0, secondsLeft: 4, rings: 0 },
+  meditate: { id: null, elapsed: 0, running: false },
+  sheetOpen: false,
+  playerTab: "today"
+};
+
+/* --------------------------------- Ícones --------------------------------- */
+const ICONS = {
+  home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
+  air: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',
+  meditate: '<circle cx="12" cy="5" r="2"/><path d="M12 8v5"/><path d="M12 13c-3 0-5 2-6 5h12c-1-3-3-5-6-5z"/>',
+  graph: '<path d="M4 18V9"/><path d="M9 18V5"/><path d="M14 18v-6"/><path d="M19 18V8"/>',
+  book: '<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M17 8h2v12h-2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6 2 2 0 1 1 13 4.6a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.6 0z"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  focus: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  waves: '<path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 3-2"/><path d="M2 15c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 3-2"/>',
+  cloud: '<path d="M7 18a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.3A3.4 3.4 0 0 1 17 18z"/>',
+  music: '<circle cx="7" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M10 18V6l11-2v12"/>',
+  spa: '<path d="M12 21c0-5 3.5-8 8-8-1 5-4 8-8 8z"/><path d="M12 21c0-5-3.5-8-8-8 1 5 4 8 8 8z"/>',
+  play: '<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M9 5v14M15 5v14" stroke-width="3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  star: '<path d="m12 4 2.4 4.9 5.6.8-4 3.9.9 5.4-4.9-2.6-4.9 2.6.9-5.4-4-3.9 5.6-.8z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  share: '<path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  dots: '<circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>'
+};
+
+const svg = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" role="img" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+
+function wave(seed) {
+  const rnd = (n) => Math.abs(Math.sin(seed * (n + 3))) % 1;
+  const lines = [0, 1, 2].map((i) => {
+    const amp = 7 - i * 2;
+    const period = 12 + rnd(i) * 14;
+    let d = "";
+    for (let x = 2; x <= 42; x += 2) {
+      const y = 22 + Math.sin((x / period) * 6.283 + rnd(i + 4) * 6.28) * amp + i * 2;
+      d += (x === 2 ? "M" : "L") + x + " " + y.toFixed(1);
+    }
+    return `<path d="${d}" stroke="${COLORS[seedColor(seed)]}" stroke-width="${(1.8 - i * 0.4).toFixed(1)}" fill="none" opacity="${(0.9 - i * 0.24).toFixed(2)}" stroke-linecap="round"/>`;
+  });
+  return `<svg class="wave" viewBox="0 0 44 44" role="img" aria-hidden="true">${lines.join("")}</svg>`;
+}
+function seedColor(seed) {
+  const s = SOUND_BY_ID[seed];
+  return s ? s.category : "nature";
+}
+
+/* -------------------------------- Utilidades ------------------------------- */
+const $ = (sel) => document.querySelector(sel);
+const clock = (ms) => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+};
+const timerLabel = (ms) => (ms <= 0 ? "Livre" : ms % 60000 === 0 ? ms / 60000 + " min" : clock(ms));
+const layerNames = () => state.layers.map((l) => nameOf(l.soundId)).join(" · ");
+
+let snackTimer = null;
+function snack(message) {
+  const el = $("#snack");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function entryDay(ts) {
+  const now = new Date();
+  const date = new Date(ts);
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  if (sameDay(date, now)) return "Hoje";
+  const yesterday = new Date(now.getTime() - 86400000);
+  if (sameDay(date, yesterday)) return "Ontem";
+  return date.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+}
+
+/* ------------------------------- Reprodução ------------------------------- */
+function addSound(id) {
+  const def = SOUND_BY_ID[id];
+  if (!def) return;
+  const single = !state.layersEnabled;
+  if (state.layers.some((l) => l.soundId === id)) {
+    snack(def.name + " já está na mistura");
+    return;
+  }
+  if (!single && state.layers.length >= 3) {
+    snack("Máximo de 3 camadas. Remova uma para adicionar outra.");
+    return;
+  }
+  const layer = { soundId: id, gain: 0.62 };
+  state.layers = single ? [layer] : state.layers.concat(layer);
+  state.playing = true;
+  state.remainingMs = state.timerMs;
+  if (def.headphone && state.headphonesWarning) {
+    snack("Use fones de ouvido para perceber as batidas binaurais");
+  } else if (single) {
+    snack("Som único: " + def.name);
+  }
+  render();
+}
+
+function playQuick(mix) {
+  const limit = state.layersEnabled ? 3 : 1;
+  state.layers = mix.ids.slice(0, limit).map((id) => ({ soundId: id, gain: 0.62 }));
+  state.timerMs = mix.minutes * 60000;
+  state.remainingMs = state.timerMs;
+  state.playing = true;
+  state.tab = "today";
+  render();
+  snack("Mistura " + mix.title + " · " + mix.minutes + " min");
+}
+
+function stopPlayback() {
+  state.layers = [];
+  state.playing = false;
+  state.remainingMs = state.timerMs;
+  render();
+}
+
+function togglePlayback() {
+  if (!state.layers.length) return;
+  state.playing = !state.playing;
+  render();
+}
+
+function saveMix(name) {
+  if (!state.layers.length) return;
+  const clean = (name || "").trim() || "Mistura";
+  state.mixes = state.mixes.filter((m) => m.name.toLowerCase() !== clean.toLowerCase())
+    .concat({ name: clean, ids: state.layers.map((l) => l.soundId), minutes: state.timerMs / 60000 });
+  snack('Mistura "' + clean + '" salva');
+  render();
+}
+
+function loadMix(mix) {
+  state.layers = mix.ids.slice(0, state.layersEnabled ? 3 : 1).map((id) => ({ soundId: id, gain: 0.62 }));
+  state.timerMs = mix.minutes * 60000;
+  state.remainingMs = state.timerMs;
+  state.playing = true;
+  state.tab = "sounds";
+  state.category = "mixes";
+  render();
+  snack("Tocando " + mix.name);
+}
+
+/* --------------------------------- Render --------------------------------- */
+function render() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  $("#screen").innerHTML = state.showSettings ? settingsView() : viewFor(state.tab);
+  renderTabs();
+  renderMini();
+  renderSheet();
+  if (state.sheetOpen) $("#sheet").classList.add("open"); else $("#sheet").classList.remove("open");
+  const tabName = { today: "Hoje", breath: "Respirar", meditate: "Meditar", sounds: "Sons", journal: "Diário" }[state.tab];
+  document.title = "Sereno — " + (state.showSettings ? "Ajustes" : tabName);
+}
+
+function header(extra = "") {
+  return `<div class="brandbar">
+    <span class="brand">SERENO</span>
+    <div class="row" style="gap:0">${extra}
+      <button class="iconbtn" onclick="openSettings()" aria-label="Abrir ajustes">${svg("settings")}</button>
+    </div>
+  </div>`;
+}
+
+function viewFor(tab) {
+  if (tab === "today") return todayView();
+  if (tab === "breath") return breathView();
+  if (tab === "meditate") return meditateView();
+  if (tab === "sounds") return soundsView();
+  return journalView();
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h >= 5 && h <= 11) return "Bom dia";
+  if (h >= 12 && h <= 17) return "Boa tarde";
+  return "Boa noite";
+}
+
+function todayView() {
+  const todayCount = state.entries.filter((e) => entryDay(e.at) === "Hoje").length;
+  const quick = QUICK.map((m) => `<button class="pill" onclick='playQuick(${JSON.stringify(m)})'>
+      ${svg(m.icon)}<div class="pillname">${m.title}</div><div class="pillmin">${m.minutes} min</div>
+    </button>`).join("");
+  const nowPlaying = state.layers.length ? `
+    <button class="card" style="width:100%;text-align:left;margin-top:16px" onclick="openSheet()">
+      <div class="row spread">
+        <div>
+          <div class="label" style="margin:0 0 4px;color:var(--mint)">${state.layersEnabled ? "Sua mistura" : "Seu som"}</div>
+          <div style="font-size:15px;font-weight:500">${layerNames()}</div>
+          <div class="sub">${state.playing ? (state.timerMs > 0 ? "restam " + clock(state.remainingMs) : "tocando sem limite") : "pausado"}</div>
+        </div>
+        <div class="row" style="gap:4px">
+          <span class="iconbtn" role="button" aria-label="${state.playing ? "Pausar" : "Retomar"}" onclick="event.stopPropagation();togglePlayback()">${svg(state.playing ? "pause" : "play")}</span>
+          <span class="iconbtn" role="button" aria-label="Parar" onclick="event.stopPropagation();stopPlayback()">${svg("stop")}</span>
+        </div>
+      </div>
+    </button>` : "";
+
+  return `${header()}
+    <h1>${greeting()}</h1>
+    <p class="sub">Respire. Ouça. Desacelere.</p>
+
+    <div class="hero">
+      <h2>Escolha um momento</h2>
+      <p class="sub">${state.layersEnabled ? "Uma mistura pronta para agora." : "O som principal de cada momento."}</p>
+      <div class="pills">${quick}</div>
+    </div>
+
+    ${nowPlaying}
+
+    <div class="label">Cuidar de você</div>
+    <div class="care">
+      <button class="carecard" onclick="go('breath')">
+        <div class="bubble" style="background:rgba(134,190,221,.12);color:var(--binaural)">${svg("air")}</div>
+        <div style="font-size:15px;font-weight:500">Respirar</div>
+        <div class="sub">Guiada · 4-7-8</div>
+      </button>
+      <button class="carecard" onclick="go('journal')">
+        <div class="bubble" style="background:rgba(227,192,138,.12);color:var(--warm)">${svg("book")}</div>
+        <div style="font-size:15px;font-weight:500">Gratidão</div>
+        <div class="sub">${todayCount === 0 ? "O que fez bem hoje?" : todayCount === 1 ? "1 entrada hoje" : todayCount + " entradas hoje"}</div>
+      </button>
+    </div>
+
+    <div class="label">Explorar</div>
+    <button class="explore" onclick="goCategory('nature')">
+      <span class="ico" style="background:rgba(143,214,194,.1);color:var(--nature)">${svg("cloud")}</span>
+      <span><span style="display:block;font-size:15px;font-weight:500">Sons da natureza</span>
+      <span class="sub">chuva, mar, floresta, fogo e mais</span></span>
+      <span class="chev">${svg("chevron")}</span>
+    </button>
+    <button class="explore" onclick="goCategory('noise')">
+      <span class="ico" style="background:rgba(157,176,196,.1);color:var(--noise)">${svg("graph")}</span>
+      <span><span style="display:block;font-size:15px;font-weight:500">Ruído e frequências</span>
+      <span class="sub">branco, rosa, marrom e tons</span></span>
+      <span class="chev">${svg("chevron")}</span>
+    </button>
+    <button class="explore" onclick="goCategory('music')">
+      <span class="ico" style="background:rgba(188,166,222,.1);color:var(--music)">${svg("music")}</span>
+      <span><span style="display:block;font-size:15px;font-weight:500">Instrumentos e pads</span>
+      <span class="sub">taças, gongo, kalimba e harpa</span></span>
+      <span class="chev">${svg("chevron")}</span>
+    </button>
+    <button class="explore" onclick="goCategory('mixes')">
+      <span class="ico" style="background:rgba(207,169,160,.1);color:var(--mix)">${svg("spa")}</span>
+      <span><span style="display:block;font-size:15px;font-weight:500">Minhas misturas</span>
+      <span class="sub">${state.mixes.length} combinação${state.mixes.length === 1 ? "" : "ões"} salva${state.mixes.length === 1 ? "" : "s"}</span></span>
+      <span class="chev">${svg("chevron")}</span>
+    </button>
+
+    <p class="footnote">Gravações reais incluídas no app, sem downloads.<br>
+      Esta página é uma demonstração com dados de exemplo. Nada é salvo.</p>`;
+}
+
+function soundsView() {
+  const chips = CATEGORIES.map((c) => `<button class="chip" role="tab" aria-selected="${state.category === c.id}"
+      onclick="setCategory('${c.id}')">${c.label}${c.id === "mixes" ? " (" + state.mixes.length + ")" : ""}</button>`).join("");
+
+  if (state.category === "mixes") {
+    const list = state.mixes.length ? state.mixes.map((m, i) => `
+      <button class="card" style="width:100%;text-align:left" onclick='loadMix(${JSON.stringify(m)})'>
+        <div class="row spread">
+          <div>
+            <div style="font-size:15px;font-weight:500">${m.name}</div>
+            <div class="sub">${m.ids.map(nameOf).join(" · ")}</div>
+            <div class="sub" style="color:var(--mint)">${m.minutes} min</div>
+          </div>
+          <span class="iconbtn" role="button" aria-label="Mais opções" onclick="event.stopPropagation();openMenu(${i}, event)">${svg("dots")}</span>
+        </div>
+      </button>`).join("") : `<p class="mutedbox">Nenhuma mistura salva. Monte uma combinação e toque em salvar.</p>`;
+
+    return `${header()}
+      <h1>Sons</h1>
+      <p class="sub">${state.layersEnabled ? "Toque para adicionar camadas. Até três ao mesmo tempo." : "Toque para ouvir. Um som por vez."}</p>
+      <div class="label">Categorias</div>
+      <div class="chips" role="tablist">${chips}</div>
+      <div class="label">Minhas misturas</div>
+      <div class="card" style="background:${state.layers.length ? "rgba(159,227,207,.1)" : "var(--surface)"};border:1px solid ${state.layers.length ? "rgba(159,227,207,.35)" : "transparent"};margin-bottom:12px">
+        <button class="row spread" style="width:100%;text-align:left" onclick="askMixName()">
+          <span>
+            <span style="display:block;font-size:15px;font-weight:500">Salvar mistura atual</span>
+            <span class="sub">${state.layers.length ? layerNames() : "Adicione sons para salvar"}</span>
+          </span>
+          <span style="color:${state.layers.length ? "var(--mint)" : "var(--muted)"}">${svg("plus")}</span>
+        </button>
+      </div>
+      ${list}`;
+  }
+
+  const pool = state.category === "favorites"
+    ? SOUNDS.filter((s) => state.favorites.has(s.id))
+    : SOUNDS.filter((s) => s.category === state.category);
+  const shown = pool.filter((s) => {
+    const q = state.query.trim().toLowerCase();
+    return !q || s.name.toLowerCase().includes(q) || s.subtitle.toLowerCase().includes(q);
+  });
+
+  const cards = shown.map((s) => {
+    const active = state.layers.some((l) => l.soundId === s.id);
+    const color = COLORS[s.category];
+    return `<button class="soundcard ${active ? "active" : ""}" style="color:${color}"
+        onclick="addSound('${s.id}')" aria-pressed="${active}">
+      ${wave(s.id)}
+      <span class="star ${state.favorites.has(s.id) ? "on" : ""}" role="button"
+        aria-label="${state.favorites.has(s.id) ? "Remover dos favoritos" : "Favoritar"}"
+        onclick="event.stopPropagation();toggleFavorite('${s.id}')">${svg("star")}</span>
+      <div class="sname" style="color:var(--text)">${s.name}</div>
+      <div class="ssub">${s.subtitle}</div>
+    </button>`;
+  }).join("");
+
+  const empty = shown.length ? "" :
+    `<p class="mutedbox">${state.query ? 'Nenhum som encontrado para "' + state.query + '".'
+      : state.category === "favorites" ? "Toque na estrela de um som para guardar aqui."
+      : "Nenhum som nesta categoria."}</p>`;
+
+  return `${header()}
+    <h1>Sons</h1>
+    <p class="sub">${state.layersEnabled ? "Toque para adicionar camadas. Até três ao mesmo tempo." : "Toque para ouvir. Um som por vez."}</p>
+    <div class="label">Categorias</div>
+    <div class="chips" role="tablist">${chips}</div>
+    <div class="row" style="margin-top:12px">
+      <input class="search" id="q" value="${state.query}" placeholder="Buscar som" aria-label="Buscar som"
+        oninput="state.query=this.value;render();document.getElementById('q').focus()" />
+    </div>
+    <div class="label">${CATEGORIES.find((c) => c.id === state.category).label} · ${shown.length}</div>
+    <div class="grid">${cards}</div>
+    ${empty}
+    <p class="sub" style="margin-top:12px">${state.layersEnabled
+      ? "O timer vale para a mistura inteira. Ajuste volumes na reprodução."
+      : "O timer vale para o som atual. Toque em outro som para trocar."}</p>`;
+}
+
+function breathView() {
+  const pattern = BREATHS.find((b) => b.id === state.breath.pattern);
+  const chips = BREATHS.map((b) => `<button class="chip" aria-selected="${b.id === state.breath.pattern}"
+      onclick="setBreath('${b.id}')">${b.label}</button>`).join("");
+  const phase = pattern.phases[state.breath.phaseIndex] || ["Inspire", 4];
+  const scale = phase[0] === "Inspire" ? 1.12 : phase[0] === "Expire" ? 0.88 : 1;
+  return `${header()}
+    <h1>Respirar</h1>
+    <p class="sub">Siga o círculo. Ele guia o ritmo por você.</p>
+    <div class="label">Padrão</div>
+    <div class="chips" role="tablist">${chips}</div>
+    <div class="breathstage">
+      <div class="ring" style="transform:scale(${scale})">
+        <div class="inner">
+          <div class="phase">${phase[0]}</div>
+          <div class="count">${state.breath.secondsLeft}</div>
+          <div class="sub">${state.breath.cycle} ciclo${state.breath.cycle === 1 ? "" : "s"}</div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;gap:10px;margin-top:8px">
+      <button class="btn primary" onclick="toggleBreath()">${state.breath.running ? "Pausar" : "Começar"}</button>
+      <button class="btn" onclick="resetBreath()">Reiniciar</button>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="row spread"><span style="font-size:15px;font-weight:500">Vibração no ritmo</span><span class="sub">ligada</span></div>
+      <div class="row spread" style="margin-top:12px"><span style="font-size:15px;font-weight:500">Som guia</span><span class="sub">ligado</span></div>
+      <div class="row spread" style="margin-top:12px"><span style="font-size:15px;font-weight:500">Ambiente de fundo</span><span class="sub">nenhum</span></div>
+    </div>`;
+}
+
+function meditateView() {
+  const active = MEDITATIONS.find((m) => m.id === state.meditate.id);
+  if (active) {
+    const step = active.steps.reduce((acc, s, i) => (state.meditate.elapsed >= s[1] ? acc + 1 : acc), 0);
+    const current = active.steps[Math.min(step, active.steps.length - 1)];
+    const pct = Math.min(100, (state.meditate.elapsed / active.total) * 100);
+    return `${header()}
+      <button class="btn ghost" onclick="stopMeditation()">${svg("back")} Voltar</button>
+      <h1 style="margin-top:8px">${active.name}</h1>
+      <p class="sub">${active.subtitle}</p>
+      <div class="card" style="margin-top:18px">
+        <div class="label" style="margin:0 0 6px;color:var(--mint)">Passo ${Math.min(step + 1, active.steps.length)} de ${active.steps.length}</div>
+        <div style="font-size:20px;font-weight:300">${current[0]}</div>
+        <p class="sub" style="margin-top:8px">Feche os olhos quando for confortável. Deixe o corpo descansar e volte à respiração sempre que precisar.</p>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+        <div class="row spread" style="margin-top:10px"><span class="sub">${clock(state.meditate.elapsed * 1000)}</span><span class="sub">${clock(active.total * 1000)}</span></div>
+      </div>
+      <div class="row" style="justify-content:center;gap:10px;margin-top:16px">
+        <button class="btn primary" onclick="toggleMeditation()">${state.meditate.running ? "Pausar" : "Retomar"}</button>
+        <button class="btn" onclick="stopMeditation()">Encerrar</button>
+      </div>
+      <p class="sub" style="margin-top:16px">A voz do sistema narra cada passo. O ambiente de fundo abaixa durante as falas.</p>`;
+  }
+  const cards = MEDITATIONS.map((m) => `<button class="card" style="width:100%;text-align:left" onclick="startMeditation('${m.id}')">
+      <div class="row spread">
+        <div><div style="font-size:15px;font-weight:500">${m.name}</div>
+        <div class="sub">${m.subtitle}</div></div>
+        <span style="color:var(--mint)">${svg("play")}</span>
+      </div>
+    </button>`).join("");
+  return `${header()}
+    <h1>Meditar</h1>
+    <p class="sub">Práticas guiadas com voz em português do Brasil.</p>
+    <div class="label">Escolha uma prática</div>
+    ${cards}
+    <div class="card" style="margin-top:12px">
+      <div style="font-size:15px;font-weight:500">Ambiente de fundo</div>
+      <p class="sub">Chuva suave em volume baixo, ajustável durante a prática.</p>
+    </div>`;
+}
+
+function journalView() {
+  const moods = MOODS.map((m) => `<button class="chip" aria-selected="${state.journalMood === m.key}"
+      onclick="pickMood('${m.key}')">${m.label}</button>`).join("");
+  const groups = {};
+  state.entries.forEach((e) => {
+    const day = entryDay(e.at);
+    (groups[day] = groups[day] || []).push(e);
+  });
+  const list = Object.keys(groups).map((day) => `
+    <div class="label">${day}</div>
+    ${groups[day].map((e) => {
+      const mood = MOODS.find((m) => m.key === e.mood);
+      const time = new Date(e.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="row spread">
+          <div class="row" style="gap:8px">
+            <span class="entrymeta">${time}</span>
+            ${mood ? `<span class="tag" style="background:rgba(159,227,207,.12);color:var(--${mood.color === "warm" ? "warm" : mood.color})">${mood.label}</span>` : ""}
+          </div>
+          <button class="iconbtn" aria-label="Apagar entrada" onclick='removeEntry(${e.at})'>${svg("trash")}</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:15px;line-height:22px">${e.text}</p>
+      </div>`;
+    }).join("")}`).join("");
+
+  return `${header(state.entries.length ? `<button class="iconbtn" aria-label="Exportar diário" onclick="snack('Demonstração: no app, isto abre o compartilhamento do texto')">${svg("share")}</button>` : "")}
+    <h1>Diário</h1>
+    <p class="sub">Um espaço para notar o que fez bem.</p>
+    <div class="card" style="background:var(--surface-hi);margin-top:16px">
+      <div class="row spread">
+        <div style="font-size:15px;font-weight:500">Nova entrada</div>
+        <button class="iconbtn" aria-label="Mudar sugestão" onclick="newPrompt()">${svg("plus")}</button>
+      </div>
+      <p class="sub">${state.prompt}</p>
+      <textarea class="field" rows="3" placeholder="Escreva sem pressa…" aria-label="Texto da entrada"
+        oninput="state.journalDraft=this.value">${state.journalDraft}</textarea>
+      <div class="chips" style="margin-top:12px" role="tablist">${moods}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:6px">
+        <button class="btn ghost" onclick="saveEntry()" ${state.journalDraft.trim() ? "" : "disabled"}>Salvar</button>
+      </div>
+    </div>
+    ${list}
+    <p class="sub" style="margin-top:6px">Suas entradas ficam só neste aparelho.</p>`;
+}
+
+function settingsView() {
+  const themeChips = [["system", "Sistema"], ["light", "Claro"], ["dark", "Escuro"]]
+    .map(([k, label]) => `<button class="chip" aria-selected="${state.themeSetting === k}"
+      onclick="setTheme('${k}')">${label}</button>`).join("");
+  return `${header()}
+    <div class="row" style="gap:0">
+      <button class="iconbtn" onclick="closeSettings()" aria-label="Voltar">${svg("back")}</button>
+    </div>
+    <h1>Ajustes</h1>
+
+    <div class="label">Aparência</div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:500">Tema</div>
+      <p class="sub">Siga o sistema ou fixe claro ou escuro.</p>
+      <div class="chips" style="margin-top:10px" role="tablist">${themeChips}</div>
+    </div>
+
+    <div class="label">Áudio</div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:500">Fade ao encerrar</div>
+      <p class="sub">Os últimos segundos caem suavemente.</p>
+      <div class="chips" style="margin-top:10px" role="tablist">
+        ${[10, 20, 30].map((s) => `<button class="chip" aria-selected="${state.fadeSeconds === s}"
+          onclick="state.fadeSeconds=${s};render()">${s}s</button>`).join("")}
+      </div>
+    </div>
+    <div class="card">
+      ${switchRow("Aviso de fones", "Lembrar que batidas binaurais pedem fones", state.headphonesWarning, "toggleHeadphones()")}
+      ${switchRow("Permitir misturar sons", state.layersEnabled ? "Combine até 3 sons ao mesmo tempo" : "Um som por vez; tocar em outro substitui", state.layersEnabled, "toggleLayers()")}
+      ${switchRow("Modo dormir", "Ao fim do timer, encerrar e limpar os sons", state.sleepMode, "state.sleepMode=!state.sleepMode;render()")}
+    </div>
+
+    <div class="label">Diário</div>
+    <div class="card">
+      <div class="row spread">
+        <div><div style="font-size:15px;font-weight:500">Lembrete gentil</div>
+        <p class="sub">Um convite para escrever, todos os dias às 20h</p></div>
+        <span class="tag" style="background:rgba(159,227,207,.12);color:var(--mint)">ligado</span>
+      </div>
+    </div>
+
+    <div class="label">Sobre</div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:500">Sereno 0.7.0</div>
+      <p class="sub" style="color:var(--mint)">Sons da natureza e práticas guiadas</p>
+      <p class="sub">Sons, respiração, diário e meditações funcionam no aparelho, sem downloads. A voz usa o sintetizador do sistema.</p>
+      <p class="mutedbox" style="margin-top:10px">Esta é uma demonstração estática. Nada é enviado, salvo ou reproduzido de verdade.</p>
+    </div>
+    <button class="btn wide" style="margin-top:18px" onclick="closeSettings()">Voltar ao app</button>`;
+}
+
+function switchRow(title, subtitle, checked, action) {
+  return `<div class="row spread" style="padding:8px 0">
+    <div><div style="font-size:15px;font-weight:500">${title}</div><p class="sub">${subtitle}</p></div>
+    <button role="switch" aria-checked="${checked}" aria-label="${title}" onclick="${action}"
+      style="width:46px;height:26px;border-radius:13px;background:${checked ? "var(--mint)" : "var(--surface-soft)"};position:relative;flex:none">
+      <span style="position:absolute;top:3px;left:${checked ? "23px" : "3px"};width:20px;height:20px;border-radius:50%;background:${checked ? "#06201a" : "var(--muted)"};transition:left .15s ease"></span>
+    </button>
+  </div>`;
+}
+
+function renderTabs() {
+  const tabs = [["today", "Hoje", "home"], ["breath", "Respirar", "air"], ["meditate", "Meditar", "meditate"], ["sounds", "Sons", "graph"], ["journal", "Diário", "book"]];
+  $("#tabs").innerHTML = tabs.map(([id, label, icon]) => `
+    <button class="tab" role="tab" aria-selected="${state.tab === id && !state.showSettings}" onclick="go('${id}')">
+      <span class="icon">${svg(icon)}</span><span>${label}</span>
+    </button>`).join("");
+}
+
+function renderMini() {
+  if (!state.layers.length) { $("#mini").innerHTML = ""; return; }
+  $("#mini").innerHTML = `<div class="miniplayer">
+    ${wave(state.layers[0].soundId)}
+    <button style="flex:1;text-align:left" onclick="openSheet()">
+      <div class="t">${state.layers.length === 1 ? nameOf(state.layers[0].soundId) : state.layers.length + " camadas"}</div>
+      <div class="s">${state.playing ? (state.timerMs > 0 ? "restam " + clock(state.remainingMs) : "tocando sem limite") : "pausado · " + clock(state.remainingMs)}</div>
+    </button>
+    <button class="iconbtn" aria-label="${state.playing ? "Pausar" : "Retomar"}" onclick="togglePlayback()">${svg(state.playing ? "pause" : "play")}</button>
+  </div>`;
+}
+
+function renderSheet() {
+  const layers = state.layers.map((l, i) => `
+    <div class="layer">
+      <div class="row spread">
+        <div><div style="font-size:15px;font-weight:500">${nameOf(l.soundId)}</div>
+        <div class="sub">${SOUND_BY_ID[l.soundId].subtitle}</div></div>
+        <button class="iconbtn" aria-label="Remover ${nameOf(l.soundId)}" onclick="removeLayer(${i})">${svg("trash")}</button>
+      </div>
+      <input class="slider" type="range" min="0" max="100" value="${Math.round(l.gain * 100)}"
+        aria-label="Volume de ${nameOf(l.soundId)}" oninput="setGain(${i}, this.value)" />
+    </div>`).join("");
+  const timers = [5, 15, 30, 0].map((min) => `<button class="chip" aria-selected="${state.timerMs === min * 60000}"
+      onclick="setTimer(${min})">${min === 0 ? "Livre" : min + " min"}</button>`).join("");
+  $("#sheet").innerHTML = `
+    <div class="row spread">
+      <div><div class="label" style="margin:0;color:var(--mint)">${state.layersEnabled ? "Sua mistura" : "Seu som"}</div>
+      <div style="font-size:20px">${layerNames() || "Nenhum som"}</div></div>
+      <button class="iconbtn" aria-label="Fechar" onclick="closeSheet()">${svg("chevron")}</button>
+    </div>
+    <div class="row" style="gap:8px;margin:14px 0 16px">
+      <button class="btn primary" onclick="togglePlayback()">${state.playing ? "Pausar" : "Retomar"}</button>
+      <button class="btn" onclick="stopPlayback();closeSheet()">Parar</button>
+      <span class="sub" style="margin-left:auto">${state.timerMs > 0 ? clock(state.remainingMs) : "sem limite"}</span>
+    </div>
+    <div class="label" style="margin-top:0">Timer</div>
+    <div class="chips" role="tablist">${timers}</div>
+    <div class="label">Camadas</div>
+    ${layers || '<p class="mutedbox">Adicione um som para começar.</p>'}
+    <button class="btn wide" style="margin-top:10px" onclick="askMixName()">${svg("plus")} Salvar mistura</button>`;
+}
+
+/* -------------------------------- Interações ------------------------------- */
+function go(tab) { state.tab = tab; state.showSettings = false; closeMenu(); render(); }
+function goCategory(id) { state.tab = "sounds"; state.category = id; state.showSettings = false; render(); }
+function setCategory(id) { state.category = id; state.query = ""; render(); }
+function openSettings() { state.showSettings = true; render(); }
+function closeSettings() { state.showSettings = false; render(); }
+function openSheet() { state.sheetOpen = true; render(); }
+function closeSheet() { state.sheetOpen = false; render(); }
+function toggleFavorite(id) {
+  if (state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
+  render();
+}
+function setTimer(min) {
+  state.timerMs = min * 60000;
+  state.remainingMs = state.timerMs;
+  render();
+  snack(min === 0 ? "Timer livre" : "Timer de " + min + " min");
+}
+function setGain(index, value) {
+  state.layers[index].gain = Number(value) / 100;
+  renderMini();
+}
+function removeLayer(index) {
+  state.layers.splice(index, 1);
+  if (!state.layers.length) { state.playing = false; closeSheet(); }
+  render();
+}
+function toggleLayers() {
+  state.layersEnabled = !state.layersEnabled;
+  if (!state.layersEnabled && state.layers.length > 1) {
+    state.layers = [state.layers[state.layers.length - 1]];
+    snack("Modo som único: mantivemos " + nameOf(state.layers[0].soundId));
+  }
+  render();
+}
+function toggleHeadphones() { state.headphonesWarning = !state.headphonesWarning; render(); }
+function setTheme(mode) {
+  state.themeSetting = mode;
+  state.theme = mode === "system"
+    ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+    : mode;
+  render();
+}
+
+function askMixName() {
+  if (!state.layers.length) { snack("Adicione sons para salvar"); return; }
+  openDialog(`<div class="box">
+    <h2 style="margin-bottom:12px">Salvar mistura</h2>
+    <input class="field" id="mixname" maxlength="32" placeholder="Ex.: Chuva para dormir" aria-label="Nome da mistura" />
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn ghost" onclick="closeDialog()">Cancelar</button>
+      <button class="btn primary" onclick="confirmMixName()">Salvar</button>
+    </div>
+  </div>`);
+  setTimeout(() => { const el = $("#mixname"); if (el) el.focus(); }, 60);
+}
+function confirmMixName() {
+  const name = $("#mixname") ? $("#mixname").value : "";
+  closeDialog();
+  saveMix(name);
+}
+
+function openMenu(index, event) {
+  const menu = $("#menu");
+  const rect = event.currentTarget.getBoundingClientRect();
+  const phone = $("#app").getBoundingClientRect();
+  menu.innerHTML = `
+    <button onclick='loadMix(${JSON.stringify(state.mixes[index])});closeMenu()'>Ouvir</button>
+    <button onclick="renameMix(${index})">Renomear</button>
+    <button onclick="deleteMix(${index})">Apagar</button>`;
+  menu.style.top = (rect.bottom - phone.top + 6) + "px";
+  menu.classList.add("open");
+  setTimeout(() => document.addEventListener("click", closeMenu, { once: true }), 0);
+}
+function closeMenu() { $("#menu").classList.remove("open"); }
+function renameMix(index) {
+  const current = state.mixes[index];
+  closeMenu();
+  openDialog(`<div class="box">
+    <h2 style="margin-bottom:12px">Renomear mistura</h2>
+    <input class="field" id="rename" maxlength="32" value="${current.name}" aria-label="Novo nome" />
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn ghost" onclick="closeDialog()">Cancelar</button>
+      <button class="btn primary" onclick="applyRename(${index})">Salvar</button>
+    </div>
+  </div>`);
+}
+function applyRename(index) {
+  const value = ($("#rename").value || "").trim();
+  closeDialog();
+  if (!value) return;
+  state.mixes[index] = Object.assign({}, state.mixes[index], { name: value });
+  render();
+  snack('Mistura renomeada para "' + value + '"');
+}
+function deleteMix(index) {
+  const removed = state.mixes.splice(index, 1)[0];
+  closeMenu();
+  render();
+  snack('Mistura "' + removed.name + '" apagada');
+}
+
+function openDialog(html) { const d = $("#dialog"); d.innerHTML = html; d.classList.add("open"); }
+function closeDialog() { const d = $("#dialog"); d.classList.remove("open"); d.innerHTML = ""; }
+
+/* --------------------------------- Diário --------------------------------- */
+function newPrompt() {
+  state.prompt = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+  render();
+}
+function pickMood(key) {
+  state.journalMood = state.journalMood === key ? null : key;
+  render();
+}
+function saveEntry() {
+  const text = state.journalDraft.trim();
+  if (!text) return;
+  state.entries.unshift({ text: text.slice(0, 4000), mood: state.journalMood, at: Date.now() });
+  state.journalDraft = "";
+  state.journalMood = null;
+  state.prompt = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+  render();
+  snack("Entrada salva nesta demonstração");
+}
+function removeEntry(at) {
+  state.entries = state.entries.filter((e) => e.at !== at);
+  render();
+  snack("Entrada apagada");
+}
+
+/* -------------------------------- Respirar -------------------------------- */
+function setBreath(id) {
+  state.breath.pattern = id;
+  resetBreath();
+}
+function resetBreath() {
+  state.breath.running = false;
+  state.breath.cycle = 0;
+  state.breath.phaseIndex = 0;
+  state.breath.secondsLeft = BREATHS.find((b) => b.id === state.breath.pattern).phases[0][1];
+  render();
+}
+function toggleBreath() {
+  state.breath.running = !state.breath.running;
+  render();
+}
+
+/* ------------------------------- Meditação -------------------------------- */
+function startMeditation(id) {
+  state.meditate = { id, elapsed: 0, running: true };
+  render();
+}
+function toggleMeditation() {
+  state.meditate.running = !state.meditate.running;
+  render();
+}
+function stopMeditation() {
+  const done = MEDITATIONS.find((m) => m.id === state.meditate.id);
+  state.meditate = { id: null, elapsed: 0, running: false };
+  render();
+  if (done) snack("Sessão de " + done.name + " encerrada");
+}
+
+/* --------------------------------- Relógio -------------------------------- */
+setInterval(() => {
+  let dirty = false;
+
+  if (state.playing && state.timerMs > 0) {
+    state.remainingMs = Math.max(0, state.remainingMs - 1000);
+    if (state.remainingMs === 0) {
+      if (state.sleepMode) {
+        state.layers = [];
+        state.playing = false;
+        state.remainingMs = state.timerMs;
+        snack("Boa noite. O som foi encerrado.");
+      } else {
+        state.playing = false;
+        snack("A reprodução foi encerrada");
+      }
+    }
+    dirty = true;
+  }
+
+  if (state.breath.running) {
+    state.breath.secondsLeft -= 1;
+    if (state.breath.secondsLeft <= 0) {
+      const pattern = BREATHS.find((b) => b.id === state.breath.pattern);
+      state.breath.phaseIndex = (state.breath.phaseIndex + 1) % pattern.phases.length;
+      if (state.breath.phaseIndex === 0) state.breath.cycle += 1;
+      state.breath.secondsLeft = pattern.phases[state.breath.phaseIndex][1];
+    }
+    dirty = true;
+  }
+
+  if (state.meditate.id && state.meditate.running) {
+    const session = MEDITATIONS.find((m) => m.id === state.meditate.id);
+    state.meditate.elapsed += 1;
+    if (state.meditate.elapsed >= session.total) {
+      state.meditate.elapsed = session.total;
+      state.meditate.running = false;
+      snack("Sessão concluída");
+    }
+    dirty = true;
+  }
+
+  if (dirty && !state.sheetOpen) {
+    // Atualiza só o que muda a cada segundo, sem perder o foco de campos.
+    const focused = document.activeElement && document.activeElement.id;
+    if (!focused) render();
+    else {
+      renderMini();
+      if (state.breath.running) {
+        const pct = state.breath;
+        const ring = document.querySelector(".ring");
+        if (ring) {
+          const pattern = BREATHS.find((b) => b.id === pct.pattern);
+          const phase = pattern.phases[pct.phaseIndex];
+          ring.style.transform = "scale(" + (phase[0] === "Inspire" ? 1.12 : phase[0] === "Expire" ? 0.88 : 1) + ")";
+          const phaseEl = ring.querySelector(".phase");
+          const countEl = ring.querySelector(".count");
+          if (phaseEl) phaseEl.textContent = phase[0];
+          if (countEl) countEl.textContent = pct.secondsLeft;
+        }
+      }
+      const bar = document.querySelector(".progress > div");
+      const med = document.querySelector(".progress");
+      if (bar && state.meditate.id) {
+        const session = MEDITATIONS.find((m) => m.id === state.meditate.id);
+        bar.style.width = Math.min(100, (state.meditate.elapsed / session.total) * 100) + "%";
+        const times = med.parentElement.querySelectorAll(".sub");
+        if (times.length >= 2) times[times.length - 2].textContent = clock(state.meditate.elapsed * 1000);
+      }
+    }
+  }
+}, 1000);
+
+/* --------------------------------- Início --------------------------------- */
+state.themeSetting = "system";
+state.theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+render();
+</script>
+</body>
+</html>
