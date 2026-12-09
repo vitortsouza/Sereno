@@ -58,6 +58,7 @@ import com.opencode.sereno.playback.LayerUi
 import com.opencode.sereno.playback.Player
 import com.opencode.sereno.playback.PlayerState
 import com.opencode.sereno.ui.theme.SerenoColors
+import com.opencode.sereno.util.formatClock
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -75,14 +76,7 @@ fun categoryAccent(category: SoundCategory): Color = when (category) {
     SoundCategory.MIXES -> SerenoColors.Mix
 }
 
-fun formatDuration(ms: Long): String {
-    val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
-    return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, seconds)
-    else "%02d:%02d".format(minutes, seconds)
-}
+fun formatDuration(ms: Long): String = formatClock(ms)
 
 fun timerLabel(ms: Long): String = when {
     ms <= 0 -> "Livre"
@@ -403,11 +397,6 @@ fun BrandRow(onSettings: () -> Unit) {
 
 fun layerSummary(layers: List<LayerUi>): String =
     layers.joinToString(" · ") { com.opencode.sereno.audio.SoundCatalog.name(it.soundId) }
-
-fun currentLayerNames(layers: List<LayerUi>): List<String> =
-    layers.map { com.opencode.sereno.audio.SoundCatalog.name(it.soundId) }
-
-fun headphonesOk(): Boolean = Player.hasHeadphones()
 
 enum class Tab(val label: String, val icon: ImageVector) {
     TODAY("Hoje", Icons.Outlined.Home),

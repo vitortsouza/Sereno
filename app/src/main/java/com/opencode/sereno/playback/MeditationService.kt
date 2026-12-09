@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.opencode.sereno.MainActivity
 import com.opencode.sereno.R
 import com.opencode.sereno.audio.meditations
+import com.opencode.sereno.util.formatClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -155,7 +156,7 @@ class MeditationService : Service() {
         val text = when {
             state.finished -> "Sessão concluída"
             state.running -> stepTitle.ifBlank { "Meditação em andamento" }
-            else -> "Pausada · ${formatTime(state.elapsedMs)}"
+            else -> "Pausada · ${formatClock(state.elapsedMs)}"
         }
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_sereno)
@@ -215,13 +216,6 @@ class MeditationService : Service() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-    }
-
-    private fun formatTime(ms: Long): String {
-        val totalSeconds = (ms / 1000).coerceAtLeast(0)
-        val minutes = totalSeconds / 60
-        val seconds = totalSeconds % 60
-        return "%02d:%02d".format(minutes, seconds)
     }
 
     companion object {

@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.opencode.sereno.MainActivity
 import com.opencode.sereno.R
 import com.opencode.sereno.audio.SoundCatalog
+import com.opencode.sereno.util.formatClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -174,7 +175,7 @@ class PlaybackService : Service() {
         val timer = when {
             state.totalMs <= 0 -> if (state.isPlaying) "sem limite" else "pausado · sem limite"
             state.isPlaying -> "em reprodução"
-            else -> "pausado · ${formatTime(state.remainingMs)}"
+            else -> "pausado · ${formatClock(state.remainingMs)}"
         }
         val text = if (state.layers.isEmpty()) {
             "Pronto para começar"
@@ -253,18 +254,6 @@ class PlaybackService : Service() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-    }
-
-    private fun formatTime(ms: Long): String {
-        val totalSeconds = (ms / 1000).coerceAtLeast(0)
-        val hours = totalSeconds / 3600
-        val minutes = (totalSeconds % 3600) / 60
-        val seconds = totalSeconds % 60
-        return if (hours > 0) {
-            "%d:%02d:%02d".format(hours, minutes, seconds)
-        } else {
-            "%02d:%02d".format(minutes, seconds)
-        }
     }
 
     companion object {
