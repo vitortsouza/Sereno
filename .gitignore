@@ -11,3 +11,11 @@ captures/
 *.aab
 *.keystore
 *.jks
+
+# segredos e artefatos locais
+.secrets/
+.env
+.env.*
+sync-api/.wrangler/
+sync-api/node_modules/
+_site/
