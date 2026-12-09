@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -77,7 +78,12 @@ class MainActivity : ComponentActivity() {
             display?.supportedModes?.maxByOrNull { it.refreshRate }?.let {
                 window.attributes = window.attributes.apply { preferredDisplayModeId = it.modeId }
             }
-        } catch (_: Throwable) {
+        } catch (error: Throwable) {
+            Log.w(TAG, "Não foi possível ajustar a taxa de atualização", error)
         }
+    }
+
+    private companion object {
+        const val TAG = "SerenoMain"
     }
 }

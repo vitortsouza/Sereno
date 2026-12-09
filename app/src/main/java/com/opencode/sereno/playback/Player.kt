@@ -10,6 +10,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.opencode.sereno.audio.AudioEngine
 import com.opencode.sereno.audio.LayerSpec
@@ -50,6 +51,7 @@ data class PlayerState(
 object Player {
 
     private const val MAX_LAYERS = 3
+    private const val TAG = "SerenoPlayer"
 
     private lateinit var app: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -476,7 +478,7 @@ object Player {
                 IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
-        }
+        }.onFailure { Log.w(TAG, "Não foi possível registrar o receptor de fones", it) }
     }
 
     private fun unregisterNoisy() {
@@ -490,11 +492,12 @@ object Player {
             val intent = Intent(app, PlaybackService::class.java)
                 .setAction(PlaybackService.ACTION_START)
             ContextCompat.startForegroundService(app, intent)
-        }
+        }.onFailure { Log.w(TAG, "Não foi possível iniciar o serviço de reprodução", it) }
     }
 
     private fun stopService() {
         runCatching { app.stopService(Intent(app, PlaybackService::class.java)) }
+            .onFailure { Log.w(TAG, "Não foi possível parar o serviço de reprodução", it) }
     }
 
     private fun acquireWakeLock() {
@@ -506,7 +509,7 @@ object Player {
                     setReferenceCounted(false)
                     acquire(12 * 60 * 60 * 1000L)
                 }
-        }
+        }.onFailure { Log.w(TAG, "Não foi possível manter o aparelho acordado", it) }
     }
 
     private fun releaseWakeLock() {
