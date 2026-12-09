@@ -12,10 +12,10 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
-import androidx.core.app.NotificationManagerCompat
 import com.opencode.sereno.MainActivity
 import com.opencode.sereno.R
 import com.opencode.sereno.audio.SoundCatalog
+import com.opencode.sereno.util.Notifications
 import com.opencode.sereno.util.formatClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,10 +54,7 @@ class PlaybackService : Service() {
                     val key = notificationKey(state)
                     if (key != lastKey) {
                         lastKey = key
-                        runCatching {
-                            NotificationManagerCompat.from(this@PlaybackService)
-                                .notify(NOTIFICATION_ID, buildNotification(state))
-                        }
+                        Notifications.post(this@PlaybackService, NOTIFICATION_ID, buildNotification(state))
                     }
                 }
             }

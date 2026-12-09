@@ -12,10 +12,10 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
-import androidx.core.app.NotificationManagerCompat
 import com.opencode.sereno.MainActivity
 import com.opencode.sereno.R
 import com.opencode.sereno.audio.meditations
+import com.opencode.sereno.util.Notifications
 import com.opencode.sereno.util.formatClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,10 +56,7 @@ class MeditationService : Service() {
                 val key = "${state.running}|${state.finished}|${state.stepIndex}|${state.elapsedMs / 1000}"
                 if (key != lastKey) {
                     lastKey = key
-                    runCatching {
-                        NotificationManagerCompat.from(this@MeditationService)
-                            .notify(NOTIFICATION_ID, buildNotification(state))
-                    }
+                    Notifications.post(this@MeditationService, NOTIFICATION_ID, buildNotification(state))
                 }
             }
         }

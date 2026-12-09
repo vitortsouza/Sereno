@@ -7,10 +7,10 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.app.NotificationManagerCompat
 import com.opencode.sereno.MainActivity
 import com.opencode.sereno.R
 import com.opencode.sereno.data.Prefs
+import com.opencode.sereno.util.Notifications
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -41,9 +41,7 @@ class ReminderReceiver : BroadcastReceiver() {
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-        }
+        Notifications.post(context, NOTIFICATION_ID, notification)
         ReminderScheduler.schedule(context)
     }
 
