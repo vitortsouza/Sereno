@@ -445,8 +445,19 @@ const ICONS = {
 
 const svg = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" role="img" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
+function hashSeed(seed) {
+  const text = String(seed);
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return Math.abs(hash) % 1000;
+}
+
 function wave(seed) {
-  const rnd = (n) => Math.abs(Math.sin(seed * (n + 3))) % 1;
+  const base = hashSeed(seed);
+  const rnd = (n) => Math.abs(Math.sin(base * (n + 3))) % 1;
   const lines = [0, 1, 2].map((i) => {
     const amp = 7 - i * 2;
     const period = 12 + rnd(i) * 14;
@@ -667,7 +678,7 @@ function todayView() {
     <button class="explore" onclick="goCategory('mixes')">
       <span class="ico" style="background:rgba(207,169,160,.1);color:var(--mix)">${svg("spa")}</span>
       <span><span style="display:block;font-size:15px;font-weight:500">Minhas misturas</span>
-      <span class="sub">${state.mixes.length} combinação${state.mixes.length === 1 ? "" : "ões"} salva${state.mixes.length === 1 ? "" : "s"}</span></span>
+      <span class="sub">${state.mixes.length} combinaç${state.mixes.length === 1 ? "ão" : "ões"} salva${state.mixes.length === 1 ? "" : "s"}</span></span>
       <span class="chev">${svg("chevron")}</span>
     </button>
 
@@ -721,15 +732,18 @@ function soundsView() {
   const cards = shown.map((s) => {
     const active = state.layers.some((l) => l.soundId === s.id);
     const color = COLORS[s.category];
-    return `<button class="soundcard ${active ? "active" : ""}" style="color:${color}"
-        onclick="addSound('${s.id}')" aria-pressed="${active}">
+    return `<div class="soundcard ${active ? "active" : ""}" style="color:${color}" role="button"
+        tabindex="0" aria-pressed="${active}" aria-label="${s.name}: ${s.subtitle}"
+        onclick="addSound('${s.id}')"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addSound('${s.id}')}">
       ${wave(s.id)}
-      <span class="star ${state.favorites.has(s.id) ? "on" : ""}" role="button"
+      <span class="star ${state.favorites.has(s.id) ? "on" : ""}" role="button" tabindex="0"
         aria-label="${state.favorites.has(s.id) ? "Remover dos favoritos" : "Favoritar"}"
-        onclick="event.stopPropagation();toggleFavorite('${s.id}')">${svg("star")}</span>
+        onclick="event.stopPropagation();toggleFavorite('${s.id}')"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();toggleFavorite('${s.id}')}">${svg("star")}</span>
       <div class="sname" style="color:var(--text)">${s.name}</div>
       <div class="ssub">${s.subtitle}</div>
-    </button>`;
+    </div>`;
   }).join("");
 
   const empty = shown.length ? "" :
