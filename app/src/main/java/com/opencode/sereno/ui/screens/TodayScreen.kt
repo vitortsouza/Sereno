@@ -184,7 +184,7 @@ fun TodayScreen(
         item {
             Spacer(Modifier.height(10.dp))
             Text(
-                "Sons sintetizados no aparelho, sem downloads.",
+                "Gravações reais incluídas no app, sem downloads.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = SerenoColors.Muted.copy(alpha = 0.7f),
                 modifier = Modifier.fillMaxWidth(),

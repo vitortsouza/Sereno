@@ -321,7 +321,7 @@ private fun EntryCard(
                 Spacer(Modifier.weight(1f))
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
                     Icon(
                         Icons.Outlined.DeleteOutline,
