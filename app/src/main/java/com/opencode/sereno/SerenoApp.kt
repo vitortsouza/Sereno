@@ -11,6 +11,8 @@ import com.opencode.sereno.reminder.ReminderScheduler
 class SerenoApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Prefs primeiro: os demais módulos leem as preferências no init.
+        Prefs.init(this)
         SampleBank.init(this)
         Player.init(this)
         MeditationController.init(this)

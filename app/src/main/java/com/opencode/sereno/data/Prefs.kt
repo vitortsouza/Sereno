@@ -11,6 +11,7 @@ enum class ThemeMode {
 object Prefs {
     private const val FILE = "sereno_prefs"
     private lateinit var sp: SharedPreferences
+    private var initialized = false
 
     val fadeSeconds = MutableStateFlow(20)
     val headphonesWarning = MutableStateFlow(true)
@@ -33,8 +34,11 @@ object Prefs {
     val favoriteSounds = MutableStateFlow<Set<String>>(emptySet())
     val journalReminder = MutableStateFlow(false)
 
+    @Synchronized
     fun init(context: Context) {
-        sp = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (initialized) return
+        initialized = true
+        sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         fadeSeconds.value = sp.getInt("fade_seconds", 20)
         headphonesWarning.value = sp.getBoolean("headphones_warning", true)
         autoPlay.value = sp.getBoolean("auto_play", true)
