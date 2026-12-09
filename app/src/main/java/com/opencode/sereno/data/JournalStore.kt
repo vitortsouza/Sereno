@@ -1,6 +1,7 @@
 package com.opencode.sereno.data
 
 import android.content.Context
+import android.util.Log
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,7 @@ val JournalMoods = listOf(
 )
 
 object JournalStore {
+    private const val TAG = "SerenoJournal"
     private lateinit var file: File
     private val _entries = MutableStateFlow<List<JournalEntry>>(emptyList())
     val entries: StateFlow<List<JournalEntry>> = _entries.asStateFlow()
@@ -38,8 +40,8 @@ object JournalStore {
         val clean = text.trim()
         if (clean.isEmpty()) return
         val now = System.currentTimeMillis()
-        val id = maxOf(now, (_entries.value.firstOrNull()?.id ?: 0L) + 1)
-        val entry = JournalEntry(id, now, clean.take(4000), mood)
+        val highest = _entries.value.maxOfOrNull { it.id } ?: 0L
+        val entry = JournalEntry(maxOf(now, highest + 1), now, clean.take(4000), mood)
         val next = (listOf(entry) + _entries.value).sortedByDescending { it.createdAt }
         _entries.value = next
         write(next)
@@ -57,34 +59,34 @@ object JournalStore {
     }
 
     private fun write(entries: List<JournalEntry>) {
-        runCatching {
-            val array = JSONArray()
-            for (entry in entries) {
-                val obj = JSONObject()
-                    .put("id", entry.id)
-                    .put("createdAt", entry.createdAt)
-                    .put("text", entry.text)
-                entry.mood?.let { obj.put("mood", it) }
-                array.put(obj)
-            }
-            file.writeText(array.toString())
+        if (!::file.isInitialized) return
+        val array = JSONArray()
+        for (entry in entries) {
+            val obj = JSONObject()
+                .put("id", entry.id)
+                .put("createdAt", entry.createdAt)
+                .put("text", entry.text)
+            entry.mood?.let { obj.put("mood", it) }
+            array.put(obj)
         }
+        JsonFile.writeAsync(file, array.toString())
     }
 
     private fun read(): List<JournalEntry> {
-        if (!::file.isInitialized || !file.exists()) return emptyList()
+        if (!::file.isInitialized) return emptyList()
+        val text = JsonFile.readText(file) ?: return emptyList()
         return runCatching {
-            val array = JSONArray(file.readText())
+            val array = JSONArray(text)
             val result = ArrayList<JournalEntry>()
             for (i in 0 until array.length()) {
                 val obj = array.getJSONObject(i)
-                val text = obj.optString("text", "").trim()
-                if (text.isEmpty()) continue
+                val entryText = obj.optString("text", "").trim()
+                if (entryText.isEmpty()) continue
                 result.add(
                     JournalEntry(
                         id = obj.optLong("id", obj.optLong("createdAt", 0L)),
                         createdAt = obj.optLong("createdAt", 0L),
-                        text = text.take(4000),
+                        text = entryText.take(4000),
                         mood = if (obj.has("mood") && !obj.isNull("mood")) {
                             obj.getString("mood")
                         } else {
@@ -94,6 +96,7 @@ object JournalStore {
                 )
             }
             result
-        }.getOrDefault(emptyList())
+        }.onFailure { Log.w(TAG, "Diário ilegível, usando lista vazia", it) }
+            .getOrDefault(emptyList())
     }
 }

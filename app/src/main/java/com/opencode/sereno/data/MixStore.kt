@@ -1,6 +1,7 @@
 package com.opencode.sereno.data
 
 import android.content.Context
+import android.util.Log
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ data class SavedMix(
 )
 
 object MixStore {
+    private const val TAG = "SerenoMixes"
     private lateinit var file: File
     private val _mixes = MutableStateFlow<List<SavedMix>>(emptyList())
     val mixes: StateFlow<List<SavedMix>> = _mixes.asStateFlow()
@@ -71,25 +73,24 @@ object MixStore {
     }
 
     private fun write(mixes: List<SavedMix>) {
-        runCatching {
-            val array = JSONArray()
-            for (mix in mixes) {
-                val obj = JSONObject()
-                obj.put("name", mix.name)
-                obj.put("durationMs", mix.durationMs)
-                val layerArray = JSONArray()
-                for (layer in mix.layers) {
-                    layerArray.put(
-                        JSONObject()
-                            .put("soundId", layer.soundId)
-                            .put("gain", layer.gain.toDouble())
-                    )
-                }
-                obj.put("layers", layerArray)
-                array.put(obj)
+        if (!::file.isInitialized) return
+        val array = JSONArray()
+        for (mix in mixes) {
+            val obj = JSONObject()
+            obj.put("name", mix.name)
+            obj.put("durationMs", mix.durationMs)
+            val layerArray = JSONArray()
+            for (layer in mix.layers) {
+                layerArray.put(
+                    JSONObject()
+                        .put("soundId", layer.soundId)
+                        .put("gain", layer.gain.toDouble())
+                )
             }
-            file.writeText(array.toString())
+            obj.put("layers", layerArray)
+            array.put(obj)
         }
+        JsonFile.writeAsync(file, array.toString())
     }
 
     private fun migrateSoundId(soundId: String): String = when (soundId) {
@@ -99,9 +100,10 @@ object MixStore {
     }
 
     private fun read(): List<SavedMix> {
-        if (!::file.isInitialized || !file.exists()) return emptyList()
+        if (!::file.isInitialized) return emptyList()
+        val text = JsonFile.readText(file) ?: return emptyList()
         return runCatching {
-            val array = JSONArray(file.readText())
+            val array = JSONArray(text)
             val result = ArrayList<SavedMix>()
             for (i in 0 until array.length()) {
                 val obj = array.getJSONObject(i)
@@ -129,6 +131,7 @@ object MixStore {
                 }
             }
             result
-        }.getOrDefault(emptyList())
+        }.onFailure { Log.w(TAG, "Misturas ilegíveis, usando lista vazia", it) }
+            .getOrDefault(emptyList())
     }
 }
