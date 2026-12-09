@@ -21,8 +21,11 @@ object SampleBank {
     private const val TARGET_RMS = 0.06
     private const val PEAK_LIMIT = 0.88
     private const val MAX_GAIN = 8.0
+    private const val MAX_CACHE_BYTES = 24 * 1024 * 1024
     private lateinit var assets: AssetManager
-    private val cache = object : LruCache<String, PcmData>(6) {}
+    private val cache = object : LruCache<String, PcmData>(MAX_CACHE_BYTES) {
+        override fun sizeOf(key: String, value: PcmData): Int = value.samples.size * 2
+    }
 
     fun init(context: Context) {
         assets = context.assets
