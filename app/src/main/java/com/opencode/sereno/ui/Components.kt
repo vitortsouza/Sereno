@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.sp
 import com.opencode.sereno.audio.SoundCategory
 import com.opencode.sereno.audio.SoundDef
 import com.opencode.sereno.playback.LayerUi
-import com.opencode.sereno.playback.Player
 import com.opencode.sereno.playback.PlayerState
 import com.opencode.sereno.ui.theme.SerenoColors
 import com.opencode.sereno.util.formatClock

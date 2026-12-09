@@ -320,7 +320,7 @@ fun SettingsScreen(
 
         Surface(shape = RoundedCornerShape(20.dp), color = SerenoColors.Surface) {
             Column(Modifier.padding(18.dp)) {
-                Text("Sereno 0.6.0", style = MaterialTheme.typography.titleMedium)
+                Text("Sereno 0.7.0", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Sons da natureza e práticas guiadas",
