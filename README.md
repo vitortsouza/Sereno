@@ -1,12 +1,21 @@
 # Sereno
 
+[![Demonstração](https://img.shields.io/badge/demonstra%C3%A7%C3%A3o-abrir%20no%20navegador-9fe3cf)](https://vitortsouza.github.io/Sereno/)
+
+**Demonstração interativa:** <https://vitortsouza.github.io/Sereno/>
+
+A página acima mostra as abas principais do app com conteúdo de exemplo. Dá para
+tocar nos sons, montar uma mistura, respirar, meditar e escrever no diário. Ela é
+publicada pelo GitHub Actions a cada `push` na branch `main`
+(`.github/workflows/pages.yml`) e não fala com nenhum servidor.
+
 Aplicativo Android pessoal para desacelerar com sons reais, respiração guiada,
 meditação, diário de gratidão e rotinas de sono. Funciona offline e não exige
 conta, cadastro ou servidor.
 
 ## Estado atual
 
-- Versão: `0.6.0` (`versionCode 7`)
+- Versão: `0.7.0` (`versionCode 8`)
 - Pacote: `com.opencode.sereno`
 - Android mínimo: 8.0 (API 26)
 - Alvo: Android 15 (API 35)
@@ -42,7 +51,16 @@ Linux/macOS:
 ./gradlew :app:assembleDebug
 ```
 
-Windows:
+Windows (pelo WSL, com o SDK do Linux):
+
+```sh
+MSYS2_ARG_CONV_EXCL='*' wsl.exe -d Ubuntu bash -lc \
+  'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64; \
+   export ANDROID_HOME=$HOME/android-sdk; \
+   cd /mnt/c/Scripts/Android/Sereno && bash ./gradlew compileDebugKotlin'
+```
+
+Windows (com o SDK no Windows):
 
 ```bat
 gradlew.bat :app:assembleDebug
@@ -59,12 +77,23 @@ app/build/outputs/apk/debug/app-debug.apk
 ```text
 app/src/main/java/com/opencode/sereno/
   audio/       síntese, catálogo e reprodução dos sons
-  data/        preferências, diário e misturas salvas
+  data/        preferências, diário, misturas e gravação em disco
   playback/    player, meditação, serviço e foco de áudio
-  reminder/    agendamento e notificação do lembrete
+  reminder/    agendamento, notificação e reagendamento após reinício
   ui/          telas, componentes e tema Compose
+  util/        formatação de tempo compartilhada
 app/src/main/assets/sounds/    gravações PCM
+index.html                     demonstração interativa
+docs/CONTINUIDADE.md           como manter, recuperar e diagnosticar
 ```
+
+## Dados no aparelho
+
+O diário (`journal.json`) e as misturas (`mixes.json`) ficam em `filesDir`.
+A gravação é atômica: escreve em arquivo temporário, sincroniza com o disco e
+troca o original, guardando a versão anterior em `.bak`. A escrita acontece em
+uma thread própria, fora da interface. Se o JSON principal ficar ilegível, o app
+tenta o `.bak` e registra o erro no logcat.
 
 ## Privacidade
 
@@ -80,10 +109,11 @@ leve e evitar problemas de licença, uma opção é publicá-lo como privado.
 
 ## Pendências conhecidas
 
-- Validar o lembrete diário após as 20h.
-- Opcional: reagendar o lembrete após reiniciar o aparelho.
+- Validar o lembrete diário após as 20h e após reiniciar o aparelho.
 - Acessibilidade e ajustes para telas pequenas estão fora do escopo atual.
+- Sincronização entre aparelhos ainda não existe.
 
 ## Roadmap
 
 Consulte `ROADMAP.md` para o histórico das fases e pendências.
+Consulte `docs/CONTINUIDADE.md` para o passo a passo de manutenção e recuperação.

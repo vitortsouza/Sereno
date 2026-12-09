@@ -46,6 +46,19 @@
 - Meditação em segundo plano com notificação, MediaSession e tela bloqueada
 - Exportação do diário e lembrete gentil diário às 20h
 
+## Fase 5 — Estabilidade e demonstração (0.7.0, implementada)
+- Gravação atômica do diário e das misturas, com cópia `.bak` e leitura de recuperação
+- Escrita em disco fora da thread da interface
+- Id do diário calculado pelo maior id existente
+- `Prefs` inicializado no `Application`, antes dos outros módulos, e `init` idempotente
+- Cache de áudio do `SampleBank` medido em bytes (teto de 24 MB)
+- Lembrete diário reagendado depois do reinício do aparelho (`BootReceiver`)
+- Falhas de disco, serviço e wakelock agora aparecem no logcat
+- Remoção de código morto e unificação da formatação de tempo
+- Correção do texto do rodapé e alvo de toque do diário
+- Demonstração interativa em `index.html`, publicada no GitHub Pages pelo Actions
+- Guia de continuidade em `docs/CONTINUIDADE.md`
+
 ## Pendências para a versão final
 - Retomada da meditação pausada validada no build 30
 - Validar o lembrete das 20h
