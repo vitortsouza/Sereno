@@ -19,6 +19,7 @@ data class SavedMix(
 
 object MixStore {
     private const val TAG = "SerenoMixes"
+    var onDeleteMix: ((String) -> Unit)? = null
     private lateinit var file: File
     private val _mixes = MutableStateFlow<List<SavedMix>>(emptyList())
     val mixes: StateFlow<List<SavedMix>> = _mixes.asStateFlow()
@@ -44,6 +45,7 @@ object MixStore {
         val next = _mixes.value.filterNot { it.name == name }
         _mixes.value = next
         write(next)
+        onDeleteMix?.invoke(name)
         return removed
     }
 

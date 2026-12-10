@@ -27,6 +27,7 @@ val JournalMoods = listOf(
 
 object JournalStore {
     private const val TAG = "SerenoJournal"
+    var onDeleteEntry: ((Long) -> Unit)? = null
     private lateinit var file: File
     private val _entries = MutableStateFlow<List<JournalEntry>>(emptyList())
     val entries: StateFlow<List<JournalEntry>> = _entries.asStateFlow()
@@ -51,6 +52,7 @@ object JournalStore {
         val next = _entries.value.filterNot { it.id == id }
         _entries.value = next
         write(next)
+        onDeleteEntry?.invoke(id)
     }
 
     fun deleteAll() {

@@ -17,6 +17,7 @@ class SerenoApp : Application() {
         Player.init(this)
         MeditationController.init(this)
         JournalStore.init(this)
+        com.opencode.sereno.sync.SyncManager.init(this)
         if (Prefs.journalReminder.value) ReminderScheduler.schedule(this)
     }
 }
