@@ -15,7 +15,7 @@ conta, cadastro ou servidor.
 
 ## Estado atual
 
-- Versão: `0.7.0` (`versionCode 8`)
+- Versão: `0.7.1` (`versionCode 9`)
 - Pacote: `com.opencode.sereno`
 - Android mínimo: 8.0 (API 26)
 - Alvo: Android 15 (API 35)
@@ -30,6 +30,7 @@ conta, cadastro ou servidor.
 - Meditação com voz offline do Brasil, ritmo ajustável, ambiente e tela bloqueada.
 - Diário de gratidão com humor, histórico, exportação e lembrete diário.
 - Tema claro, escuro ou do sistema.
+- Sincronização/backup opcional na nuvem (Cloudflare Worker + D1 + R2), com conta por email e senha.
 
 ## Requisitos para compilar
 
@@ -82,10 +83,24 @@ app/src/main/java/com/opencode/sereno/
   reminder/    agendamento, notificação e reagendamento após reinício
   ui/          telas, componentes e tema Compose
   util/        formatação de tempo compartilhada
+  sync/        cliente de sincronização/backup na nuvem
 app/src/main/assets/sounds/    gravações PCM
 index.html                     demonstração interativa
+sync-api/                      Cloudflare Worker (D1 + R2)
 docs/CONTINUIDADE.md           como manter, recuperar e diagnosticar
 ```
+
+## Sincronização na nuvem (opcional)
+
+O app funciona offline. Quem quiser, pode criar uma conta com email e senha nos
+Ajustes para sincronizar diário, misturas e preferências entre aparelhos e fazer
+backup/restauração. O servidor é um Cloudflare Worker com banco D1 e armazenamento R2.
+
+- Endpoint: `https://sereno-sync.sky-rel-9ae.workers.dev`
+- Código do servidor: `sync-api/`
+- Autenticação: JWT HS256, senha com PBKDF2 (100 000 iterações).
+- Para reimplantar: veja `sync-api/wrangler.toml` e use `wrangler deploy` com um
+token que tenha permissões `Workers Scripts:Edit`, `D1:Edit` e `R2:Edit`.
 
 ## Dados no aparelho
 
@@ -97,8 +112,9 @@ tenta o `.bak` e registra o erro no logcat.
 
 ## Privacidade
 
-Os dados ficam apenas no aparelho. Não há analytics, anúncios, login nem
-requisições de rede em tempo de execução.
+Por padrão os dados ficam apenas no aparelho. A sincronização na nuvem é opcional e
+exige conta criada pelo usuário; sem ela não há requisições de rede em tempo de execução.
+Não há analytics nem anúncios.
 
 ## Áudio e licenciamento
 
@@ -111,7 +127,7 @@ leve e evitar problemas de licença, uma opção é publicá-lo como privado.
 
 - Validar o lembrete diário após as 20h e após reiniciar o aparelho.
 - Acessibilidade e ajustes para telas pequenas estão fora do escopo atual.
-- Sincronização entre aparelhos ainda não existe.
+- Sincronização entre aparelhos disponível de forma opcional (conta na nuvem).
 
 ## Roadmap
 

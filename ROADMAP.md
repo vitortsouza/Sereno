@@ -59,6 +59,14 @@
 - Demonstração interativa em `index.html`, publicada no GitHub Pages pelo Actions
 - Guia de continuidade em `docs/CONTINUIDADE.md`
 
+## Fase 6 — Sincronização na nuvem (0.7.1, implementada)
+- Worker Cloudflare com D1 e R2: registro/login (PBKDF2 + JWT HS256)
+- Endpoints `/health`, `/auth/*`, `/items`, `/backup`
+- Cliente Android `SyncManager`: login, sync incremental, backup e restauração
+- Tombstones para exclusões sincronizadas
+- Tela de ajustes com conta, sync, backup e restauração
+- Permissão `INTERNET` e `ACCESS_NETWORK_STATE`
+
 ## Pendências para a versão final
 - Retomada da meditação pausada validada no build 30
 - Validar o lembrete das 20h

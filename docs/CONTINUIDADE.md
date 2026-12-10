@@ -10,7 +10,7 @@ Guia curto para manter, recuperar e diagnosticar o app depois de uma queda.
 | Misturas | `filesDir/mixes.json` + `mixes.json.bak` | mesma regra |
 | Ajustes | `SharedPreferences` `sereno_prefs` | sem cópia automática |
 
-Não existe backup em nuvem. O app é local por escolha do projeto.
+O app é local por padrão. Existe sincronização/backup opcional na nuvem (Cloudflare Worker + D1 + R2), ativada pelo usuário nos Ajustes.
 
 ## 2. Como ver os arquivos no aparelho
 
@@ -79,6 +79,16 @@ publica a página no GitHub Pages a cada `push` na `main`.
 - URL: <https://vitortsouza.github.io/Sereno/>
 - Para publicar de novo: Actions → "Publicar demonstração" → Run workflow.
 - Se a página não abrir, verifique Settings → Pages → Source = GitHub Actions.
+
+## 7. Sincronização na nuvem
+
+- Endpoint: `https://sereno-sync.sky-rel-9ae.workers.dev`
+- Código: `sync-api/` (Worker single-file, D1 `sereno-db`, R2 `sereno-backups`).
+- Cliente Android: `app/src/main/java/com/opencode/sereno/sync/SyncManager.kt`.
+- Credenciais: conta por email/senha; token JWT guardado em SharedPreferences `sereno_sync` (não versionado).
+- Tombstones de exclusão em `filesDir/sync_tombstones.json`.
+- Para reimplantar o Worker: `cd sync-api && wrangler deploy` (requer token com Workers Scripts:Edit, D1:Edit, R2:Edit).
+- O segredo `JWT_SECRET` está no Worker; não está no repositório.
 
 ## 8. Checklist antes de cada release
 

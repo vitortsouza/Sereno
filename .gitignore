@@ -18,4 +18,5 @@ captures/
 .env.*
 sync-api/.wrangler/
 sync-api/node_modules/
+sync-api/.dev.vars
 _site/
