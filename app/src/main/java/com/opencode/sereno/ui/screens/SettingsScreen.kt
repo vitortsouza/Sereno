@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.opencode.sereno.audio.SoundCatalog
 import com.opencode.sereno.audio.VoiceNarrator
 import com.opencode.sereno.data.ThemeMode
+import com.opencode.sereno.sync.SyncManager
 import com.opencode.sereno.ui.CategoryChip
 import com.opencode.sereno.ui.SectionLabel
 import com.opencode.sereno.ui.theme.SerenoColors
@@ -75,10 +76,21 @@ fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeChange: (ThemeMode) -> Unit,
     mixCount: Int,
-    onDeleteAllMixes: () -> Unit
+    onDeleteAllMixes: () -> Unit,
+    syncState: SyncManager.SyncState,
+    onSyncLogin: (String, String) -> Unit,
+    onSyncRegister: (String, String) -> Unit,
+    onSyncLogout: () -> Unit,
+    onSyncNow: () -> Unit,
+    onSyncBackup: () -> Unit,
+    onSyncRestore: () -> Unit,
+    onSyncSetBaseUrl: (String) -> Unit
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
+    var syncEmail by remember { mutableStateOf("") }
+    var syncPassword by remember { mutableStateOf("") }
+    var showSyncAuth by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val voiceReady by VoiceNarrator.ready.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -296,6 +308,67 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(22.dp))
+        SectionLabel("Sincronização na nuvem")
+
+        Surface(shape = RoundedCornerShape(20.dp), color = SerenoColors.Surface) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Conta (opcional)", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (syncState.signedIn) "Conectado como ${syncState.email}"
+                    else "Faça backup e sincronize entre aparelhos.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SerenoColors.Muted
+                )
+                if (!syncState.signedIn) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = syncEmail,
+                        onValueChange = { syncEmail = it },
+                        label = { Text("Email") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = syncPassword,
+                        onValueChange = { syncPassword = it },
+                        label = { Text("Senha") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { onSyncLogin(syncEmail, syncPassword) }) {
+                            Text("Entrar", color = SerenoColors.Mint)
+                        }
+                        TextButton(onClick = { onSyncRegister(syncEmail, syncPassword) }) {
+                            Text("Cadastrar", color = SerenoColors.Mint)
+                        }
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onSyncNow, enabled = !syncState.busy) {
+                            Text(if (syncState.busy) "…" else "Sincronizar", color = SerenoColors.Mint)
+                        }
+                        TextButton(onClick = onSyncBackup, enabled = !syncState.busy) {
+                            Text("Backup", color = SerenoColors.Mint)
+                        }
+                        TextButton(onClick = onSyncRestore, enabled = !syncState.busy) {
+                            Text("Restaurar", color = SerenoColors.Mint)
+                        }
+                    }
+                    TextButton(onClick = onSyncLogout) {
+                        Text("Sair", color = SerenoColors.Muted)
+                    }
+                }
+                if (syncState.message.isNotBlank()) {
+                    Text(syncState.message, style = MaterialTheme.typography.bodySmall, color = SerenoColors.Muted)
+                }
+                if (syncState.lastSync > 0) {
+                    Text("Última sync: ${java.text.SimpleDateFormat("dd/MM HH:mm").format(java.util.Date(syncState.lastSync))}",
+                        style = MaterialTheme.typography.bodySmall, color = SerenoColors.Muted)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(22.dp))
         SectionLabel("Diagnóstico")
 
         Surface(shape = RoundedCornerShape(20.dp), color = SerenoColors.Surface) {
@@ -320,7 +393,7 @@ fun SettingsScreen(
 
         Surface(shape = RoundedCornerShape(20.dp), color = SerenoColors.Surface) {
             Column(Modifier.padding(18.dp)) {
-                Text("Sereno 0.7.0", style = MaterialTheme.typography.titleMedium)
+                Text("Sereno 0.7.1", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Sons da natureza e práticas guiadas",

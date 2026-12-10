@@ -29,6 +29,7 @@ import com.opencode.sereno.data.JournalStore
 import com.opencode.sereno.data.Prefs
 import com.opencode.sereno.playback.Player
 import com.opencode.sereno.reminder.ReminderScheduler
+import com.opencode.sereno.sync.SyncManager
 import com.opencode.sereno.ui.screens.BreathScreen
 import com.opencode.sereno.ui.screens.JournalScreen
 import com.opencode.sereno.ui.screens.MeditateScreen
@@ -50,6 +51,7 @@ fun SerenoRoot() {
     val sleepMode by Prefs.sleepMode.collectAsStateWithLifecycle()
     val journalReminder by Prefs.journalReminder.collectAsStateWithLifecycle()
     val themeMode by Prefs.themeMode.collectAsStateWithLifecycle()
+    val syncState by SyncManager.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
@@ -140,7 +142,19 @@ fun SerenoRoot() {
                     onDeleteAllMixes = {
                         MixStore.deleteAll()
                         Player.warn("Misturas apagadas")
-                    }
+                    },
+                    syncState = syncState,
+                    onSyncLogin = { email, password ->
+                        scope.launch { SyncManager.login(email, password) }
+                    },
+                    onSyncRegister = { email, password ->
+                        scope.launch { SyncManager.register(email, password) }
+                    },
+                    onSyncLogout = { SyncManager.logout() },
+                    onSyncNow = { scope.launch { SyncManager.sync() } },
+                    onSyncBackup = { scope.launch { SyncManager.backup() } },
+                    onSyncRestore = { scope.launch { SyncManager.restore() } },
+                    onSyncSetBaseUrl = { SyncManager.setBaseUrl(it) }
                 )
 
                 tab == Tab.TODAY -> TodayScreen(
