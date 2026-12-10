@@ -1,0 +1,15 @@
+name = "sereno-sync"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+# JWT_SECRET is set via `wrangler secret put JWT_SECRET`
+
+[[d1_databases]]
+binding = "sereno_db"
+database_name = "sereno-db"
+database_id = "abda5c31-a1e3-40cc-9261-ace43f2537ff"
+
+[[r2_buckets]]
+binding = "sereno_backups"
+bucket_name = "sereno-backups"
